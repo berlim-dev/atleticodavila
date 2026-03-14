@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atlético da Vila FC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Variáveis de Cores */
+        :root {
+            --vermelho: #C60000;
+            --vermelho-escuro: #8a0000;
+            --preto: #111111;
+            --preto-claro: #222222;
+            --branco: #FFFFFF;
+            --cinza-claro: #F4F4F4;
+        }
+
+        /* Reset e Configurações Globais */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--branco);
+            color: var(--preto);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .nav-links a, .hero-title {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+        }
+
+        /* Animações de Scroll */
+        .animar {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        
+        .animar.visivel {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 1. Hero Section (Início do site) */
+        #hero {
+            position: relative;
+            height: 100vh; /* Ocupa a altura total da tela */
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start; /* Alinha o conteúdo ao topo */
+            align-items: center;
+            color: var(--branco);
+            text-align: center;
+            overflow: hidden; /* Garante que a imagem não vaze */
+        }
+
+        .hero-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('dragon_banner.png'); /* Caminho da sua imagem do dragão */
+            background-size: cover; /* Cobre a área sem distorcer */
+            background-position: center; /* Centraliza a imagem */
+            background-repeat: no-repeat;
+            filter: grayscale(20%) brightness(0.6); /* Escurecimento e leve dessaturação */
+            z-index: -1; /* Fica atrás do conteúdo */
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4); /* Escurecimento adicional */
+            z-index: -1;
+        }
+
+        .hero-content {
+            z-index: 1; /* Garante que o conteúdo fique por cima */
+            padding-top: 150px; /* Espaço para o menu fixo e um pouco mais */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.7);
+            animation: fadeInDown 1s ease-out;
+        }
+        
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header (Menu de Navegação) */
+        header {
+            background-color: transparent; /* Fundo transparente para aparecer a imagem */
+            color: var(--branco);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: center; /* Centraliza o menu */
+            align-items: center;
+            transition: background-color 0.3s ease; /* Transição para o background */
+        }
+        
+        /* Adiciona background ao scroll */
+        header.scrolled {
+            background-color: var(--preto);
+            border-bottom: 4px solid var(--vermelho);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: var(--branco);
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 5px 0;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 3px;
+            background-color: var(--vermelho);
+            left: 50%;
+            bottom: -5px;
+            transition: width 0.3s ease-out, left 0.3s ease-out;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+            left: 0;
+        }
+
+        .nav-links a:hover {
+            color: var(--vermelho);
+        }
+
+        /* Menu Hambúrguer (Mobile) */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 5px;
+            position: absolute; /* Posição absoluta para ficar no canto */
+            right: 5%;
+            top: 25px;
+            z-index: 1001; /* Garante que fique acima do menu */
+        }
+
+        .menu-toggle span {
+            width: 28px;
+            height: 3px;
+            background-color: var(--branco);
+            transition: 0.3s;
+        }
+        /* Rotacionar hamburguer */
+        .menu-toggle.ativo span:nth-child(1) {
+            transform: rotate(-45deg) translate(-5px, 6px);
+        }
+        .menu-toggle.ativo span:nth-child(2) {
+            opacity: 0;
+        }
+        .menu-toggle.ativo span:nth-child(3) {
+            transform: rotate(45deg) translate(-5px, -6px);
+        }
+
+        /* Seções Comuns */
+        section {
+            padding: 80px 5%;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            color: var(--preto);
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background-color: var(--vermelho);
+            margin: 10px auto 0;
+        }
+
+        /* 2. Nossa História */
+        #historia {
+            background-color: var(--cinza-claro);
+            text-align: center;
+        }
+
+        .texto-historia {
+            max-width: 800px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+            color: #444;
+            text-align: justify;
+        }
+
+        .texto-historia p {
+            margin-bottom: 15px;
+        }
+
+        /* 3. Categorias */
+        #categorias {
+            background-color: var(--branco);
+        }
+
+        .cards-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .card {
+            background-color: var(--preto);
+            color: var(--branco);
+            padding: 30px 20px;
+            border-radius: 10px;
+            text-align: center;
+            width: 250px;
+            border-bottom: 5px solid var(--vermelho);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+        }
+
+        .card h3 {
+            font-size: 2rem;
+            color: var(--vermelho);
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            font-size: 1rem;
+            color: #ccc;
+        }
+
+        /* 4. Redes Sociais */
+        #redes-sociais {
+            background-color: var(--preto-claro);
+            color: var(--branco);
+            text-align: center;
+            padding: 60px 5%;
+        }
+
+        .section-title.light {
+            color: var(--branco);
+        }
+
+        .btn-instagram {
+            display: inline-block;
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            color: var(--branco);
+            text-decoration: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(220, 39, 67, 0.4);
+        }
+
+        .btn-instagram:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(220, 39, 67, 0.6);
+        }
+
+        /* 5. Footer (Rodapé) */
+        footer {
+            background-color: var(--preto);
+            color: var(--branco);
+            text-align: center;
+            padding: 40px 5%;
+            border-top: 2px solid var(--vermelho);
+        }
+
+        footer h3 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        footer p {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+
+        /* Responsividade (Celulares) */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .menu-toggle {
+                display: flex;
+            }
+
+            .nav-links {
+                position: absolute;
+                top: 70px; /* Ajusta para ficar abaixo do menu-toggle */
+                left: -100%;
+                width: 100%;
+                background-color: var(--preto);
+                flex-direction: column;
+                text-align: center;
+                gap: 0;
+                transition: left 0.4s ease;
+                border-bottom: 4px solid var(--vermelho);
+            }
+
+            .nav-links.ativo {
+                left: 0;
+            }
+
+            .nav-links li {
+                padding: 15px 0;
+                border-top: 1px solid #333;
+            }
+            .nav-links li:first-child {
+                border-top: none;
+            }
+
+            .nav-links a::after {
+                bottom: -2px;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .texto-historia {
+                text-align: center;
+            }
+
+            header {
+                justify-content: flex-start; /* Alinha o menu (no mobile, sem logo, fica à esquerda) */
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            .btn-instagram {
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+            .card {
+                width: 100%; /* Cards ocupam largura total em telas muito pequenas */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header id="main-header">
+        <div class="menu-toggle" id="mobile-menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <nav>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#hero">Início</a></li>
+                <li><a href="#historia">Nossa História</a></li>
+                <li><a href="#categorias">Categorias</a></li>
+                <li><a href="#redes-sociais">Redes Sociais</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="hero">
+        <div class="hero-background"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">Atlético da Vila FC</h1>
+        </div>
+    </section>
+
+    <section id="historia">
+        <h2 class="section-title animar">Nossa História</h2>
+        <div class="texto-historia animar">
+            <p>O <strong>Atlético da Vila FC</strong> é um clube de futebol fundado em 2025 na cidade de Presidente Kennedy – ES. O time nasceu da união de amigos apaixonados por futebol que se reuniam para jogar no Society de Mároba. Com o tempo, surgiu a ideia de transformar essa amizade e paixão pelo esporte em um clube organizado, com o objetivo de representar a comunidade e conquistar reconhecimento na região.</p>
+            <p>Nosso projeto é focado no desenvolvimento de jovens talentos, trabalhando com categorias de base Sub-13 até Sub-17, incentivando o esporte, a disciplina, o trabalho em equipe e o respeito dentro e fora de campo.</p>
+            <p>Em 2026, o Atlético da Vila FC busca crescer ainda mais, disputar competições, fortalecer o clube e continuar formando atletas e cidadãos através do futebol.</p>
+        </div>
+    </section>
+
+    <section id="categorias">
+        <h2 class="section-title animar">Categorias</h2>
+        <p class="animar" style="text-align: center; color: #666; margin-bottom: 20px;">Trabalhamos com jovens talentos dos 13 aos 17 anos.</p>
+        
+        <div class="cards-container">
+            <div class="card animar">
+                <h3>Sub-13</h3>
+                <p>Jogadores de 13 anos</p>
+            </div>
+            <div class="card animar">
+                <h3>Sub-15</h3>
+                <p>Jogadores de 14 a 15 anos</p>
+            </div>
+            <div class="card animar">
+                <h3>Sub-17</h3>
+                <p>Jogadores de 16 a 17 anos</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="redes-sociais">
+        <h2 class="section-title light animar">Acompanhe nosso time</h2>
+        <p class="animar" style="margin-bottom: 20px;">Siga o Atlético da Vila FC no Instagram e fique por dentro de jogos, peneiras e novidades!</p>
+        <a href="https://www.instagram.com/atleticodavilafc26?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" class="btn-instagram animar">
+            ⚽ Siga no Instagram
+        </a>
+    </section>
+
+    <footer>
+        <h3>Atlético da Vila FC</h3>
+        <p>Fundado em 2025</p>
+        <p>Presidente Kennedy - ES</p>
+    </footer>
+
+    <script>
+        // Lógica do Menu Mobile (Hambúrguer)
+        const menuToggle = document.querySelector('#mobile-menu');
+        const navLinks = document.querySelector('#nav-links');
+        const links = document.querySelectorAll('.nav-links li a');
+        const header = document.getElementById('main-header');
+
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('ativo');
+            menuToggle.classList.toggle('ativo'); // Adiciona classe para animação do hambúrguer
+        });
+
+        // Fecha o menu ao clicar em um link
+        links.forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('ativo');
+                menuToggle.classList.remove('ativo'); // Garante que o ícone volte ao normal
+            });
+        });
+
+        // Lógica das animações ao rolar a página (Scroll Animation)
+        const elementosAnimados = document.querySelectorAll('.animar');
+
+        const observarScroll = new IntersectionObserver((entradas) => {
+            entradas.forEach(entrada => {
+                if (entrada.isIntersecting) {
+                    entrada.target.classList.add('visivel');
+                }
+            });
+        }, {
+            threshold: 0.1 // Ativa quando 10% do elemento estiver visível na tela
+        });
+
+        elementosAnimados.forEach(elemento => {
+            observarScroll.observe(elemento);
+        });
+
+        // Adiciona background ao header quando scrollar
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) { // Se o scroll for maior que 50px
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+    </script>
+</body>
+</html>
